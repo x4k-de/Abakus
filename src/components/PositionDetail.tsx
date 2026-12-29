@@ -21,91 +21,8 @@ export function PositionDetail({ position: p, bookings, assets = [], onClose, on
   const a = p.asset;
   const isBond = a.typ === 'anleihe';
   const unit = isBond ? ' %' : ' €';
-  const [price, setPrice] = useState(a.currentPrice != null ? String(a.currentPrice).replace('.', ',') : '');
-  const [name, setName] = useState(a.name);
-  const [typ, setTyp] = useState<AssetTyp>(a.typ);
-  const [closing, setClosing] = useState(false);
-  const [closeDate, setCloseDate] = useState(todayIso());
-  const [closePrice, setClosePrice] = useState('');
   const list = sortBookings(bookings).reverse();
-  const [merging, setMerging] = useState(false);
-  const [mTarget, setMTarget] = useState('neu');
-  const [mName, setMName] = useState('');
-  const [mIsin, setMIsin] = useState('');
-  const [mWkn, setMWkn] = useState('');
-  const [mDate, setMDate] = useState(todayIso());
-  const [mQty, setMQty] = useState('');
-  const [mError, setMError] = useState('');
   const nameOf = (id: string) => assets.find((x) => x.id === id)?.name ?? 'anderer Fonds';
-  const mergeTargets = assets.filter((x) => x.kind === 'wertpapier' && x.id !== a.id && !x.closedAt);
-
-  const mergeFund = async () => {
-    setMError('');
-    try {
-      const r = buildMerge({
-        from: p,
-        toAsset: mTarget === 'neu' ? undefined : assets.find((x) => x.id === mTarget),
-        newAsset: { name: mName, isin: mIsin, wkn: mWkn },
-        date: mDate,
-        quantity: parseDe(mQty),
-      });
-      await db.transaction('rw', db.assets, db.bookings, async () => {
-        if (r.createdAsset) await db.assets.add(r.createdAsset);
-        await db.bookings.bulkAdd(r.bookings);
-        await db.assets.update(a.id, { closedAt: r.closeFromAt });
-      });
-      setMerging(false);
-      onClose();
-    } catch (e) {
-      setMError((e as Error).message);
-    }
-  };
-
-  const savePrice = async () => {
-    const v = parseDe(price);
-    await db.assets.update(a.id, Number.isFinite(v) ? { currentPrice: v, priceDate: todayIso(), priceSource: 'manuell' } : { currentPrice: undefined, priceDate: undefined, priceSource: undefined });
-  };
-  const saveMeta = async () => {
-    await db.assets.update(a.id, { name: name.trim() || a.name, typ });
-  };
-
-  const closePosition = async () => {
-    const rest = p.quantity;
-    if (rest > 1e-9) {
-      const pr = parseDe(closePrice) || 0;
-      const now = new Date().toISOString();
-      await db.bookings.add({
-        id: uid(),
-        assetId: a.id,
-        type: pr > 0 ? 'verkauf' : 'auslieferung',
-        date: closeDate,
-        konto: Object.keys(p.perKonto)[0] ?? 'HVB',
-        quantity: rest,
-        price: pr,
-        amount: round(rest * pr * (isBond ? 0.01 : 1)),
-        fee: 0,
-        tax: 0,
-        note: pr > 0 ? 'Position geschlossen (Restbestand)' : 'Position geschlossen – Restbestand ausgebucht',
-        source: 'manuell',
-        createdAt: now,
-        updatedAt: now,
-      });
-    }
-    await db.assets.update(a.id, { closedAt: closeDate });
-    setClosing(false);
-    onClose();
-  };
-  const reopen = async () => {
-    await db.assets.update(a.id, { closedAt: undefined });
-  };
-  const removeAsset = async () => {
-    if (!window.confirm(`„${a.name}“ und alle ${bookings.length} Buchungen dazu löschen?`)) return;
-    await db.transaction('rw', db.assets, db.bookings, async () => {
-      await db.bookings.where('assetId').equals(a.id).delete();
-      await db.assets.delete(a.id);
-    });
-    onClose();
-  };
 
   return (
     <Sheet title={a.name} onClose={onClose}>
@@ -220,18 +137,7 @@ export function PositionDetail({ position: p, bookings, assets = [], onClose, on
         </div>
       )}
 
-      <div className="card flat">
-        <h3>Aktueller Kurs</h3>
-        <div className="row">
-          <input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} placeholder={p.price ? `zuletzt ${fmtPrice(p.price, unit)}` : 'Kurs eingeben'} />
-          <button className="btn" onClick={savePrice}>
-            Übernehmen
-          </button>
-        </div>
-        <p className="muted small">
-          {a.priceDate ? `Stand ${isoToDe(a.priceDate)} (${a.priceSource})` : p.priceIsFallback ? 'Noch kein Kurs eingetragen – es wird der letzte Kaufkurs verwendet.' : ''}
-        </p>
-      </div>
+      <PositionPrice position={p} />
 
       <div className="card flat">
         <div className="row between">
@@ -259,130 +165,248 @@ export function PositionDetail({ position: p, bookings, assets = [], onClose, on
         </ul>
       </div>
 
-      <div className="card flat">
-        <h3>Stammdaten</h3>
-        <div className="grid2">
-          <Field label="Name">
-            <input value={name} onChange={(e) => setName(e.target.value)} onBlur={saveMeta} />
-          </Field>
-          {a.kind === 'wertpapier' && (
-            <Field label="Typ">
-              <select
-                value={typ}
-                onChange={(e) => {
-                  setTyp(e.target.value as AssetTyp);
-                  void db.assets.update(a.id, { typ: e.target.value as AssetTyp });
-                }}
-              >
-                {Object.entries(ASSET_TYP_LABEL)
-                  .filter(([k]) => k !== 'krypto')
-                  .map(([k, v]) => (
-                    <option key={k} value={k}>
-                      {v}
-                    </option>
-                  ))}
-              </select>
-            </Field>
-          )}
-        </div>
-        <div className="row wrap">
-          {a.closedAt ? (
-            <button className="btn" onClick={reopen}>
-              Wieder öffnen
-            </button>
-          ) : (
-            <>
-              <button className="btn" onClick={() => setClosing(true)}>
-                Position schließen …
-              </button>
-              {a.kind === 'wertpapier' && p.quantity > 1e-9 && (
-                <button className="btn" onClick={() => setMerging(true)}>
-                  Fondsverschmelzung …
-                </button>
-              )}
-            </>
-          )}
-          <button className="btn danger ghost" onClick={removeAsset}>
-            Löschen
-          </button>
-        </div>
-        {merging && (
-          <div className="subcard">
-            <p className="small">
-              Der Fonds geht in einen neuen Fonds über (neue WKN/ISIN). Einstand und bisherige Erträge werden übernommen,
-              es entsteht kein Gewinn oder Verlust. Dieser Fonds wandert in die Historie.
-            </p>
-            <Field label="Neuer Fonds">
-              <select value={mTarget} onChange={(e) => setMTarget(e.target.value)}>
-                <option value="neu">Neu anlegen …</option>
-                {mergeTargets.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.name}
-                    {x.wkn ? ` (${x.wkn})` : ''}
+      <PositionManage position={p} bookings={bookings} assets={assets} onDone={onClose} />
+    </Sheet>
+  );
+}
+
+/** Kurs von Hand eintragen (auch von der mobilen Ansicht genutzt) */
+export function PositionPrice({ position: p, onSaved }: { position: Position; onSaved?: () => void }) {
+  const a = p.asset;
+  const isBond = a.typ === 'anleihe';
+  const unit = isBond ? ' %' : ' €';
+  const [price, setPrice] = useState(a.currentPrice != null ? String(a.currentPrice).replace('.', ',') : '');
+
+  const savePrice = async () => {
+    const v = parseDe(price);
+    await db.assets.update(a.id, Number.isFinite(v) ? { currentPrice: v, priceDate: todayIso(), priceSource: 'manuell' } : { currentPrice: undefined, priceDate: undefined, priceSource: undefined });
+    onSaved?.();
+  };
+
+  return (
+    <div className="card flat">
+      <h3>Aktueller Kurs</h3>
+      <div className="row">
+        <input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} placeholder={p.price ? `zuletzt ${fmtPrice(p.price, unit)}` : 'Kurs eingeben'} />
+        <button className="btn" onClick={savePrice}>
+          Übernehmen
+        </button>
+      </div>
+      <p className="muted small">
+        {a.priceDate ? `Stand ${isoToDe(a.priceDate)} (${a.priceSource})` : p.priceIsFallback ? 'Noch kein Kurs eingetragen – es wird der letzte Kaufkurs verwendet.' : ''}
+      </p>
+    </div>
+  );
+}
+
+/** Stammdaten, Schließen, Fondsverschmelzung und Löschen (auch von der mobilen Ansicht genutzt) */
+export function PositionManage({ position: p, bookings, assets = [], onDone }: Pick<Props, 'position' | 'bookings' | 'assets'> & { onDone: () => void }) {
+  const a = p.asset;
+  const isBond = a.typ === 'anleihe';
+  const unit = isBond ? ' %' : ' €';
+  const [name, setName] = useState(a.name);
+  const [typ, setTyp] = useState<AssetTyp>(a.typ);
+  const [closing, setClosing] = useState(false);
+  const [closeDate, setCloseDate] = useState(todayIso());
+  const [closePrice, setClosePrice] = useState('');
+  const [merging, setMerging] = useState(false);
+  const [mTarget, setMTarget] = useState('neu');
+  const [mName, setMName] = useState('');
+  const [mIsin, setMIsin] = useState('');
+  const [mWkn, setMWkn] = useState('');
+  const [mDate, setMDate] = useState(todayIso());
+  const [mQty, setMQty] = useState('');
+  const [mError, setMError] = useState('');
+  const mergeTargets = assets.filter((x) => x.kind === 'wertpapier' && x.id !== a.id && !x.closedAt);
+
+  const mergeFund = async () => {
+    setMError('');
+    try {
+      const r = buildMerge({
+        from: p,
+        toAsset: mTarget === 'neu' ? undefined : assets.find((x) => x.id === mTarget),
+        newAsset: { name: mName, isin: mIsin, wkn: mWkn },
+        date: mDate,
+        quantity: parseDe(mQty),
+      });
+      await db.transaction('rw', db.assets, db.bookings, async () => {
+        if (r.createdAsset) await db.assets.add(r.createdAsset);
+        await db.bookings.bulkAdd(r.bookings);
+        await db.assets.update(a.id, { closedAt: r.closeFromAt });
+      });
+      setMerging(false);
+      onDone();
+    } catch (e) {
+      setMError((e as Error).message);
+    }
+  };
+
+  const saveMeta = async () => {
+    await db.assets.update(a.id, { name: name.trim() || a.name, typ });
+  };
+
+  const closePosition = async () => {
+    const rest = p.quantity;
+    if (rest > 1e-9) {
+      const pr = parseDe(closePrice) || 0;
+      const now = new Date().toISOString();
+      await db.bookings.add({
+        id: uid(),
+        assetId: a.id,
+        type: pr > 0 ? 'verkauf' : 'auslieferung',
+        date: closeDate,
+        konto: Object.keys(p.perKonto)[0] ?? 'HVB',
+        quantity: rest,
+        price: pr,
+        amount: round(rest * pr * (isBond ? 0.01 : 1)),
+        fee: 0,
+        tax: 0,
+        note: pr > 0 ? 'Position geschlossen (Restbestand)' : 'Position geschlossen – Restbestand ausgebucht',
+        source: 'manuell',
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+    await db.assets.update(a.id, { closedAt: closeDate });
+    setClosing(false);
+    onDone();
+  };
+  const reopen = async () => {
+    await db.assets.update(a.id, { closedAt: undefined });
+  };
+  const removeAsset = async () => {
+    if (!window.confirm(`„${a.name}“ und alle ${bookings.length} Buchungen dazu löschen?`)) return;
+    await db.transaction('rw', db.assets, db.bookings, async () => {
+      await db.bookings.where('assetId').equals(a.id).delete();
+      await db.assets.delete(a.id);
+    });
+    onDone();
+  };
+
+  return (
+    <div className="card flat">
+      <h3>Stammdaten</h3>
+      <div className="grid2">
+        <Field label="Name">
+          <input value={name} onChange={(e) => setName(e.target.value)} onBlur={saveMeta} />
+        </Field>
+        {a.kind === 'wertpapier' && (
+          <Field label="Typ">
+            <select
+              value={typ}
+              onChange={(e) => {
+                setTyp(e.target.value as AssetTyp);
+                void db.assets.update(a.id, { typ: e.target.value as AssetTyp });
+              }}
+            >
+              {Object.entries(ASSET_TYP_LABEL)
+                .filter(([k]) => k !== 'krypto')
+                .map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
                   </option>
                 ))}
-              </select>
-            </Field>
-            {mTarget === 'neu' && (
-              <>
-                <Field label="Name">
-                  <input value={mName} onChange={(e) => setMName(e.target.value)} placeholder="Name des neuen Fonds" />
-                </Field>
-                <div className="grid2">
-                  <Field label="ISIN">
-                    <input value={mIsin} onChange={(e) => setMIsin(e.target.value)} autoCapitalize="characters" />
-                  </Field>
-                  <Field label="WKN">
-                    <input value={mWkn} onChange={(e) => setMWkn(e.target.value)} autoCapitalize="characters" />
-                  </Field>
-                </div>
-              </>
-            )}
-            <div className="grid2">
-              <Field label="Datum">
-                <input type="date" value={mDate} onChange={(e) => setMDate(e.target.value)} />
-              </Field>
-              <Field label="Neue Stückzahl" hint={`bisher ${fmtQty(p.quantity)}`}>
-                <input inputMode="decimal" value={mQty} onChange={(e) => setMQty(e.target.value)} />
-              </Field>
-            </div>
-            {mError && <p className="note warn">{mError}</p>}
-            <div className="row">
-              <button className="btn ghost" onClick={() => setMerging(false)}>
-                Abbrechen
-              </button>
-              <button className="btn primary" onClick={mergeFund}>
-                Übernehmen
-              </button>
-            </div>
-          </div>
-        )}
-        {closing && (
-          <div className="subcard">
-            <p className="small">
-              Die Position wandert in die Historie. {p.quantity > 1e-9 ? `Der Restbestand von ${fmtQty(p.quantity)} wird ausgebucht – mit Verkaufskurs als Verkauf, ohne Kurs als wertlos.` : ''}
-            </p>
-            <div className="grid2">
-              <Field label="Datum">
-                <input type="date" value={closeDate} onChange={(e) => setCloseDate(e.target.value)} />
-              </Field>
-              {p.quantity > 1e-9 && (
-                <Field label={`Kurs für Restbestand${unit}`}>
-                  <input inputMode="decimal" value={closePrice} onChange={(e) => setClosePrice(e.target.value)} placeholder="leer = wertlos" />
-                </Field>
-              )}
-            </div>
-            <div className="row">
-              <button className="btn ghost" onClick={() => setClosing(false)}>
-                Abbrechen
-              </button>
-              <button className="btn primary" onClick={closePosition}>
-                Schließen
-              </button>
-            </div>
-          </div>
+            </select>
+          </Field>
         )}
       </div>
-    </Sheet>
+      <div className="row wrap">
+        {a.closedAt ? (
+          <button className="btn" onClick={reopen}>
+            Wieder öffnen
+          </button>
+        ) : (
+          <>
+            <button className="btn" onClick={() => setClosing(true)}>
+              Position schließen …
+            </button>
+            {a.kind === 'wertpapier' && p.quantity > 1e-9 && (
+              <button className="btn" onClick={() => setMerging(true)}>
+                Fondsverschmelzung …
+              </button>
+            )}
+          </>
+        )}
+        <button className="btn danger ghost" onClick={removeAsset}>
+          Löschen
+        </button>
+      </div>
+      {merging && (
+        <div className="subcard">
+          <p className="small">
+            Der Fonds geht in einen neuen Fonds über (neue WKN/ISIN). Einstand und bisherige Erträge werden übernommen,
+            es entsteht kein Gewinn oder Verlust. Dieser Fonds wandert in die Historie.
+          </p>
+          <Field label="Neuer Fonds">
+            <select value={mTarget} onChange={(e) => setMTarget(e.target.value)}>
+              <option value="neu">Neu anlegen …</option>
+              {mergeTargets.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                  {x.wkn ? ` (${x.wkn})` : ''}
+                </option>
+              ))}
+            </select>
+          </Field>
+          {mTarget === 'neu' && (
+            <>
+              <Field label="Name">
+                <input value={mName} onChange={(e) => setMName(e.target.value)} placeholder="Name des neuen Fonds" />
+              </Field>
+              <div className="grid2">
+                <Field label="ISIN">
+                  <input value={mIsin} onChange={(e) => setMIsin(e.target.value)} autoCapitalize="characters" />
+                </Field>
+                <Field label="WKN">
+                  <input value={mWkn} onChange={(e) => setMWkn(e.target.value)} autoCapitalize="characters" />
+                </Field>
+              </div>
+            </>
+          )}
+          <div className="grid2">
+            <Field label="Datum">
+              <input type="date" value={mDate} onChange={(e) => setMDate(e.target.value)} />
+            </Field>
+            <Field label="Neue Stückzahl" hint={`bisher ${fmtQty(p.quantity)}`}>
+              <input inputMode="decimal" value={mQty} onChange={(e) => setMQty(e.target.value)} />
+            </Field>
+          </div>
+          {mError && <p className="note warn">{mError}</p>}
+          <div className="row">
+            <button className="btn ghost" onClick={() => setMerging(false)}>
+              Abbrechen
+            </button>
+            <button className="btn primary" onClick={mergeFund}>
+              Übernehmen
+            </button>
+          </div>
+        </div>
+      )}
+      {closing && (
+        <div className="subcard">
+          <p className="small">
+            Die Position wandert in die Historie. {p.quantity > 1e-9 ? `Der Restbestand von ${fmtQty(p.quantity)} wird ausgebucht – mit Verkaufskurs als Verkauf, ohne Kurs als wertlos.` : ''}
+          </p>
+          <div className="grid2">
+            <Field label="Datum">
+              <input type="date" value={closeDate} onChange={(e) => setCloseDate(e.target.value)} />
+            </Field>
+            {p.quantity > 1e-9 && (
+              <Field label={`Kurs für Restbestand${unit}`}>
+                <input inputMode="decimal" value={closePrice} onChange={(e) => setClosePrice(e.target.value)} placeholder="leer = wertlos" />
+              </Field>
+            )}
+          </div>
+          <div className="row">
+            <button className="btn ghost" onClick={() => setClosing(false)}>
+              Abbrechen
+            </button>
+            <button className="btn primary" onClick={closePosition}>
+              Schließen
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

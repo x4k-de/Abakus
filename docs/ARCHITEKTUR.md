@@ -14,6 +14,8 @@
 | Kurse | `src/lib/prices.ts` |
 | PDF-Text / Texterkennung | `src/lib/import/pdfText.ts`, `pdfLines.ts`, `scripts/copy-ocr.mjs` |
 | Oberfläche | `src/pages/*`, `src/components/*` (Icons: `icons.tsx`) |
+| Mobile Ansicht | `src/mobile/*` (Auswahl der Ansicht: `src/lib/view.ts`), Entwurf in `MOBILE-DESIGN.md` |
+| Gemeinsame Logik beider Ansichten | `src/lib/bookings.ts`, `src/lib/usePriceRefresh.ts`, Formulare in `PositionDetail.tsx` |
 | Design | `src/styles.css` (Farben und Schatten als Variablen in `:root`) |
 
 Es gibt keinen Server. Die App ist eine statische Webseite; Daten liegen in der IndexedDB des Browsers.

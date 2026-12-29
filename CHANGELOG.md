@@ -3,6 +3,26 @@
 Alle Änderungen an Abakus werden hier dokumentiert (neueste oben).
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [0.7.0] – 2026-12-29
+
+### Neu
+- **Mobile Ansicht:** eigene Oberfläche für das Handy, gestaltet mit dem Skill `mobile-taste`. Breite Bildschirme
+  zeigen weiter die bisherige Ansicht; auf dem Handy lässt sie sich in den Einstellungen unter „Ansicht auf dem
+  Handy“ auf „Klassisch“ zurückstellen. Daten und Berechnung sind dieselben.
+  - Vier Reiter: Depot, Krypto, Buchungen, Auswertung. Import sitzt bei den Buchungen, Einstellungen im Zahnrad.
+  - Positionen stehen direkt unter dem Depotwert; umschaltbar zwischen Wert, Gewinn, Ø-Kurs und Erträgen.
+  - Glas-Karte und Kacheln nach der Vorlage: matter Schiefer mit Höhenlinien, Leuchtnaht mit austretendem Licht,
+    Milchglas mit heller Schnittkante. Der Hauptbetrag ist kleiner und in einem ruhigeren Schnitt gesetzt.
+  - Der Depotwert passt sich der Breite an und wird auch bei sechsstelligen Beträgen nicht abgeschnitten.
+  - Position als eigene Seite mit Kursleiste: Ø-Kaufkurs, Ø nach Ausschüttungen und aktueller Kurs im Vergleich.
+  - Auswertung: Aufschlüsselung des Gesamtergebnisses und Jahresvergleich zum Antippen.
+  - Zurück-Wischen funktioniert, jeder Reiter merkt sich seine Position.
+- Entwurf und Regeln der mobilen Ansicht in `MOBILE-DESIGN.md`.
+
+### Entwicklung
+- Buchungsfilter, Kursabruf und die Formulare der Position in gemeinsame Bausteine ausgelagert, damit beide
+  Ansichten dieselbe Logik nutzen.
+
 ## [0.6.0] – 2026-11-21
 
 ### Neu

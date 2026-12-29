@@ -25,6 +25,7 @@ ohne App Store. **Alle Daten bleiben auf dem Gerät**; es gibt keinen Server.
 - **Fondsverschmelzung** – ändert sich die WKN/ISIN, weil ein Fonds in einen anderen aufgeht: In der
   Detailansicht „Fondsverschmelzung …“ wählen, neuen Fonds und neue Stückzahl eingeben. Einstand und bisherige
   Erträge gehen ohne Gewinn/Verlust auf den neuen Fonds über, der alte bleibt verknüpft in der Historie.
+- **Mobile Ansicht** fürs Handy mit vier Reitern; auf Wunsch in den Einstellungen auf „Klassisch“ umstellbar.
 - **Backup** als Datei exportieren/einspielen (z. B. in iCloud Drive).
 
 ## Auf dem iPhone installieren
@@ -47,6 +48,7 @@ npm run build      # Produktions-Build nach dist/
 
 Technik: Vite, React, TypeScript, PWA (vite-plugin-pwa), IndexedDB (Dexie), pdf.js, Papa Parse.
 Details zu Aufbau und Berechnung: [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md).
+Entwurf der mobilen Ansicht: [MOBILE-DESIGN.md](MOBILE-DESIGN.md).
 Alle Änderungen: [CHANGELOG.md](CHANGELOG.md).
 
 Veröffentlichung: Jeder Merge nach `main` baut die App und stellt sie automatisch über GitHub Pages bereit

@@ -1,48 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { BookingEditor } from '../components/BookingEditor';
 import { Empty, Money } from '../components/ui';
-import { sortBookings } from '../lib/calc';
+import { bookingValue, monthLabel, useBookingFilter } from '../lib/bookings';
 import type { AppData } from '../lib/hooks';
 import { fmtPrice, fmtQty, isoToDe } from '../lib/num';
-import { type AssetKind, BOOKING_TYPE_LABEL, type Booking, type BookingType, bookingLabel } from '../lib/types';
-
-const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+import { BOOKING_TYPE_LABEL, type Booking, type BookingType, bookingLabel } from '../lib/types';
 
 export function BookingsPage({ data }: { data: AppData }) {
-  const [kind, setKind] = useState<AssetKind | 'alle'>('alle');
-  const [type, setType] = useState<BookingType | 'alle'>('alle');
-  const [q, setQ] = useState('');
-  const [onlyHints, setOnlyHints] = useState(false);
+  const { kind, setKind, type, setType, q, setQ, onlyHints, setOnlyHints, assetById, filtered, groups, hintCount } = useBookingFilter(data);
   const [edit, setEdit] = useState<{ booking?: Booking } | null>(null);
-  const assetById = useMemo(() => new Map(data.assets.map((a) => [a.id, a])), [data.assets]);
-
-  const filtered = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    return sortBookings(data.bookings)
-      .reverse()
-      .filter((b) => {
-        const a = b.assetId ? assetById.get(b.assetId) : undefined;
-        if (kind !== 'alle' && (a?.kind ?? 'wertpapier') !== kind) return false;
-        if (type !== 'alle' && b.type !== type) return false;
-        if (onlyHints && !b.hint) return false;
-        if (needle) {
-          const hay = `${a?.name ?? ''} ${a?.isin ?? ''} ${a?.wkn ?? ''} ${a?.symbol ?? ''} ${b.konto} ${b.note ?? ''}`.toLowerCase();
-          if (!hay.includes(needle)) return false;
-        }
-        return true;
-      });
-  }, [data.bookings, assetById, kind, type, q, onlyHints]);
-
-  const groups = useMemo(() => {
-    const m = new Map<string, Booking[]>();
-    for (const b of filtered) {
-      const k = b.date.slice(0, 7);
-      m.set(k, [...(m.get(k) ?? []), b]);
-    }
-    return [...m.entries()];
-  }, [filtered]);
-
-  const hintCount = data.bookings.filter((b) => b.hint).length;
 
   return (
     <div className="page">
@@ -83,14 +49,13 @@ export function BookingsPage({ data }: { data: AppData }) {
       {groups.map(([month, list]) => (
         <section key={month}>
           <h2 className="section-title">
-            {MONTHS[Number(month.slice(5, 7)) - 1]} {month.slice(0, 4)}
+            {monthLabel(month)}
           </h2>
           <ul className="blist card">
             {list.map((b) => {
               const a = b.assetId ? assetById.get(b.assetId) : undefined;
               const unit = a?.typ === 'anleihe' ? ' %' : ' €';
-              const value =
-                b.type === 'kauf' ? -(b.amount + b.fee) : b.type === 'verkauf' ? b.amount - b.fee : b.type === 'dividende' || b.type === 'zinsen' ? b.amount - b.tax : b.type === 'gebuehr' || b.type === 'steuer' ? -(b.amount + b.fee + b.tax) : undefined;
+              const value = bookingValue(b);
               return (
                 <li key={b.id} onClick={() => setEdit({ booking: b })}>
                   <div className={`type-dot t-${b.type}`} />

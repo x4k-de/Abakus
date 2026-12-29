@@ -66,7 +66,7 @@ export function ImportPage({ onDone }: { onDone: () => void }) {
         <div className="dz-icon">
           <IconImport />
         </div>
-        <div className="strong">Dateien auswählen oder hierher ziehen</div>
+        <div className="strong">Dateien auswählen<span className="dz-drag"> oder hierher ziehen</span></div>
         <div className="muted small">HVB-PDFs · BISON- und Trade-Republic-CSV</div>
         <div className="muted small">Bleibt auf diesem Gerät – nichts wird hochgeladen.</div>
         <input

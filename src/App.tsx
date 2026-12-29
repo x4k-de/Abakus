@@ -1,7 +1,9 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { IconCrypto, IconDepot, IconImport, IconList, IconMore } from './components/icons';
 import { requestPersistence } from './lib/db';
-import { useAppData } from './lib/hooks';
+import { type AppData, useAppData } from './lib/hooks';
+import { useIsPhone, usePhoneView } from './lib/view';
+import { MobileApp } from './mobile/MobileApp';
 import { BookingsPage } from './pages/BookingsPage';
 import { ImportPage } from './pages/ImportPage';
 import { PortfolioPage } from './pages/PortfolioPage';
@@ -24,11 +26,19 @@ function initialTab(): Tab {
 
 export default function App() {
   const data = useAppData();
-  const [tab, setTab] = useState<Tab>(initialTab);
+  const phone = useIsPhone();
+  const view = usePhoneView();
 
   useEffect(() => {
     void requestPersistence();
   }, []);
+
+  return phone && view === 'mobil' ? <MobileApp data={data} /> : <ClassicApp data={data} />;
+}
+
+function ClassicApp({ data }: { data: AppData }) {
+  const [tab, setTab] = useState<Tab>(initialTab);
+
   useEffect(() => {
     history.replaceState(null, '', `#${tab}`);
     window.scrollTo(0, 0);

@@ -5,9 +5,12 @@ import { computeYears } from '../lib/calc';
 import { db, requestPersistence, saveSettings } from '../lib/db';
 import type { AppData } from '../lib/hooks';
 import { fmtEur, isoToDe, parseDe } from '../lib/num';
+import { setPhoneView, useIsPhone, usePhoneView } from '../lib/view';
 
 export function SettingsPage({ data }: { data: AppData }) {
   const s = data.settings;
+  const phone = useIsPhone();
+  const view = usePhoneView();
   const file = useRef<HTMLInputElement>(null);
   const [max, setMax] = useState(String(s.erstattungMax).replace('.', ','));
   const [msg, setMsg] = useState('');
@@ -42,6 +45,19 @@ export function SettingsPage({ data }: { data: AppData }) {
   return (
     <div className="page">
       <h1>Einstellungen</h1>
+
+      {phone && (
+        <section className="card">
+          <h3>Ansicht auf dem Handy</h3>
+          <div className="seg">
+            {(['mobil', 'klassisch'] as const).map((v) => (
+              <button key={v} className={view === v ? 'on' : ''} aria-pressed={view === v} onClick={() => setPhoneView(v)}>
+                {v === 'mobil' ? 'Mobil' : 'Klassisch'}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="card">
         <h3>Gebührenerstattung (Mitarbeiter)</h3>

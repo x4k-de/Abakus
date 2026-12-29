@@ -49,3 +49,19 @@ export const IconChevron = () => (
     <path d="M9 6l6 6-6 6" />
   </Svg>
 );
+export const IconBack = () => (
+  <Svg>
+    <path d="M15 5l-7 7 7 7" />
+  </Svg>
+);
+export const IconResult = () => (
+  <Svg>
+    <path d="M3 17l6-6 4 4 8-9" />
+    <path d="M15.5 6H21v5.5" />
+  </Svg>
+);
+export const IconPlus = () => (
+  <Svg>
+    <path d="M12 5v14M5 12h14" />
+  </Svg>
+);
