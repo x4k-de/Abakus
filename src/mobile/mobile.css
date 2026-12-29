@@ -103,8 +103,12 @@
   margin: 0 -20px;
   padding: 16px 20px 18px;
   border: 0;
+  border-radius: 0 0 28px 28px;
   text-align: left;
   color: inherit;
+}
+.m-hero .hero-v .pct {
+  margin-left: 0;
 }
 .m-hero .hero-glass .right {
   text-align: right;
