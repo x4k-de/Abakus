@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { BookingEditor } from '../components/BookingEditor';
 import { PositionDetail } from '../components/PositionDetail';
 import { IconChevron, IconRefresh } from '../components/icons';
@@ -6,7 +6,7 @@ import { Empty, Money, Pct, Stat } from '../components/ui';
 import { computeSummary, type Position } from '../lib/calc';
 import type { AppData } from '../lib/hooks';
 import { fmtEur, fmtPrice, fmtQty, isoToDe, todayIso } from '../lib/num';
-import { updatePrices } from '../lib/prices';
+import { usePriceRefresh } from '../lib/usePriceRefresh';
 import { ASSET_TYP_LABEL, type AssetKind, type Booking } from '../lib/types';
 
 interface Props {
@@ -21,35 +21,11 @@ export function PortfolioPage({ data, kind, onGoImport }: Props) {
   const [detailId, setDetailId] = useState<string>();
   const [edit, setEdit] = useState<{ booking?: Booking; assetId?: string } | null>(null);
   const [showClosed, setShowClosed] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState('');
+  const { busy, msg, refresh } = usePriceRefresh(kind, s.positions, data.loaded);
 
   const all = [...s.positions, ...s.closed];
   const detail = all.find((p) => p.asset.id === detailId);
   const isCrypto = kind === 'krypto';
-
-  const refreshPrices = async (auto = false) => {
-    setBusy(true);
-    if (!auto) setMsg('');
-    try {
-      const open = s.positions.map((p) => p.asset).filter((a) => !auto || a.priceSource !== 'manuell');
-      const r = await updatePrices(kind, open);
-      setMsg(auto && !r.updated ? '' : `${r.updated} Kurse aktualisiert`);
-    } catch (e) {
-      setMsg(auto ? 'Kurse konnten nicht automatisch geladen werden (offline?)' : (e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  // Beim Öffnen automatisch aktualisieren, wenn ein Kurs nicht von heute ist (einmal je Sitzung und Reiter)
-  const autoDone = useRef(false);
-  useEffect(() => {
-    if (!data.loaded || autoDone.current || !s.positions.length) return;
-    autoDone.current = true;
-    if (s.positions.some((p) => p.asset.priceSource !== 'manuell' && p.asset.priceDate !== today)) void refreshPrices(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data.loaded, s.positions.length]);
 
   if (data.loaded && !all.length) {
     return (
@@ -68,7 +44,7 @@ export function PortfolioPage({ data, kind, onGoImport }: Props) {
       <section className="hero">
         <div className="hero-top">
           <div className="hero-label">{isCrypto ? 'Krypto-Bestand' : 'Depotwert'}</div>
-          <button className={`round-btn${busy ? ' spin' : ''}`} onClick={() => refreshPrices()} disabled={busy} aria-label="Kurse aktualisieren" title="Kurse aktualisieren">
+          <button className={`round-btn${busy ? ' spin' : ''}`} onClick={() => refresh()} disabled={busy} aria-label="Kurse aktualisieren" title="Kurse aktualisieren">
             <IconRefresh />
           </button>
         </div>
