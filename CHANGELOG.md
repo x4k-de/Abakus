@@ -3,6 +3,13 @@
 Alle Änderungen an Abakus werden hier dokumentiert (neueste oben).
 Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
+## [Unveröffentlicht]
+
+### Entwicklung
+- **Design-Skills für Claude installiert:** die sechs Skills aus
+  [draftbit/mobile-taste-skill](https://github.com/draftbit/mobile-taste-skill) (MIT-Lizenz, Stand `eb58d98`)
+  liegen unverändert unter `.claude/skills/`. An der App selbst ändert sich nichts.
+
 ## [0.6.0] – 2026-11-21
 
 ### Neu

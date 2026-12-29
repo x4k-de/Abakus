@@ -49,6 +49,13 @@ Technik: Vite, React, TypeScript, PWA (vite-plugin-pwa), IndexedDB (Dexie), pdf.
 Details zu Aufbau und Berechnung: [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md).
 Alle Änderungen: [CHANGELOG.md](CHANGELOG.md).
 
+**Design-Skills für Claude:** Unter `.claude/skills/` liegt die Sammlung
+[mobile-taste-skill](https://github.com/draftbit/mobile-taste-skill) (Draftbit, MIT-Lizenz in
+`.claude/skills/_shared/LICENSE`, Stand `eb58d98`), z. B. `/mobile-design-review` oder `/mobile-redesign-screen`.
+Sie ist für React Native/Expo geschrieben; Abakus ist eine Web-App (PWA). Übertragbar sind die Gestaltungsregeln,
+nicht die Code-Vorlagen. Bei Widersprüchen gelten die Design-Vorgaben in `CLAUDE.md`.
+Aktualisieren: Inhalt von `skills/` aus dem Original erneut nach `.claude/skills/` kopieren.
+
 Veröffentlichung: Jeder Merge nach `main` baut die App und stellt sie automatisch über GitHub Pages bereit
 (`.github/workflows/deploy.yml`).
 
