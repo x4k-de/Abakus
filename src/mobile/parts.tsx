@@ -1,17 +1,16 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef } from 'react';
 import { IconBack } from '../components/icons';
-import { Money, Pct } from '../components/ui';
 import { fmtEur } from '../lib/num';
 
 /** Großer Betrag, der immer in eine Zeile passt: Die Schrift richtet sich nach Kartenbreite und Stellenzahl. */
-export function BigMoney({ value, max = 66 }: { value: number | undefined; max?: number }) {
+export function BigMoney({ value, max = 46 }: { value: number | undefined; max?: number }) {
   const text = fmtEur(value);
   const cut = text.lastIndexOf(',');
   const main = cut > 0 ? text.slice(0, cut) : text;
   const cents = cut > 0 ? text.slice(cut) : '';
   const digits = main.replace(/\D/g, '').length;
   // Breite in em: Ziffern, Punkte/Vorzeichen und der kleinere Cent-Teil
-  const em = digits * 0.63 + (main.length - digits) * 0.36 + (cents ? 1.2 : 0);
+  const em = digits * 0.62 + (main.length - digits) * 0.36 + (cents ? 1.6 : 0);
   return (
     <div className="m-big" style={{ '--em': em, '--max': `${max}px` } as CSSProperties}>
       <span className="num">
@@ -22,55 +21,66 @@ export function BigMoney({ value, max = 66 }: { value: number | undefined; max?:
   );
 }
 
-/** Glas-Karte mit Hauptwert; der leuchtende Teil führt bei Bedarf weiter (z. B. zur Auswertung). */
-export function HeroCard({
-  label,
-  value,
-  gain,
-  gainPct,
-  total,
-  max,
-  action,
-  onGlass,
-}: {
-  label: ReactNode;
-  value: number | undefined;
-  gain: number | undefined;
-  gainPct?: number;
-  total: number | undefined;
-  max?: number;
-  action?: ReactNode;
-  onGlass?: () => void;
-}) {
+/** Feine, fließende Höhenlinien im matten Kartenteil (Vorlage: Glas-Karte) */
+function Contours() {
+  return (
+    <svg className="m-contours" viewBox="0 0 360 130" preserveAspectRatio="none" aria-hidden="true">
+      {Array.from({ length: 17 }, (_, i) => (
+        <path key={i} d={`M${96 + i * 19} -4 C${70 + i * 17} ${34 + i} ${168 + i * 9} ${52 + i * 2} ${104 + i * 15} ${84 + i} S${30 + i * 22} 118 ${20 + i * 23} 134`} />
+      ))}
+    </svg>
+  );
+}
+
+/** Große, matte Formen im Glas wie auf der Vorlage, hier als Perlen eines Abakus */
+function Beads() {
+  return (
+    <svg className="m-beads" viewBox="0 0 200 64" aria-hidden="true">
+      <rect y="30" width="200" height="4" rx="2" />
+      <circle cx="42" cy="32" r="25" />
+      <circle cx="100" cy="32" r="25" />
+      <circle cx="172" cy="32" r="25" />
+    </svg>
+  );
+}
+
+export interface GlassValue {
+  label: string;
+  value: ReactNode;
+}
+
+/** Karte aus zwei Teilen: oben matt mit Hauptwert, darunter von der Leuchtnaht erhelltes Milchglas. */
+export function HeroCard({ label, value, left, right, action, onGlass, glassLabel }: { label: ReactNode; value: number | undefined; left: GlassValue; right: GlassValue; action?: ReactNode; onGlass?: () => void; glassLabel?: string }) {
   const glass = (
     <>
+      <Beads />
       <span>
-        <span className="hero-k">Kursgewinn</span>
-        <span className="hero-v">
-          <Money value={gain} signed /> <Pct value={gainPct} />
-        </span>
+        <span className="hero-k">{left.label}</span>
+        <span className="hero-v">{left.value}</span>
       </span>
       <span className="right">
-        <span className="hero-k">Gesamtergebnis</span>
-        <span className="hero-v">
-          <Money value={total} signed />
-        </span>
+        <span className="hero-k">{right.label}</span>
+        <span className="hero-v">{right.value}</span>
       </span>
     </>
   );
   return (
-    <section className="hero m-hero">
-      <div className="hero-top">
-        <div className="hero-label">{label}</div>
-        {action}
+    <section className="m-card">
+      <div className="m-matte">
+        <Contours />
+        <div className="hero-top">
+          <div className="hero-label">{label}</div>
+          {action}
+        </div>
+        <BigMoney value={value} />
       </div>
-      <BigMoney value={value} max={max} />
+      <i className="m-seam" aria-hidden="true" />
       {onGlass ? (
-        <button className="hero-glass" onClick={onGlass} aria-label="Gesamtergebnis aufschlüsseln">
+        <button className="m-glass" onClick={onGlass} aria-label={glassLabel}>
           {glass}
         </button>
       ) : (
-        <div className="hero-glass">{glass}</div>
+        <div className="m-glass">{glass}</div>
       )}
     </section>
   );

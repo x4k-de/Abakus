@@ -11,6 +11,8 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
   Handy“ auf „Klassisch“ zurückstellen. Daten und Berechnung sind dieselben.
   - Vier Reiter: Depot, Krypto, Buchungen, Auswertung. Import sitzt bei den Buchungen, Einstellungen im Zahnrad.
   - Positionen stehen direkt unter dem Depotwert; umschaltbar zwischen Wert, Gewinn, Ø-Kurs und Erträgen.
+  - Glas-Karte und Kacheln nach der Vorlage: matter Schiefer mit Höhenlinien, Leuchtnaht mit austretendem Licht,
+    Milchglas mit heller Schnittkante. Der Hauptbetrag ist kleiner und in einem ruhigeren Schnitt gesetzt.
   - Der Depotwert passt sich der Breite an und wird auch bei sechsstelligen Beträgen nicht abgeschnitten.
   - Position als eigene Seite mit Kursleiste: Ø-Kaufkurs, Ø nach Ausschüttungen und aktueller Kurs im Vergleich.
   - Auswertung: Aufschlüsselung des Gesamtergebnisses und Jahresvergleich zum Antippen.

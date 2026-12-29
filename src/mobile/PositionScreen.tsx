@@ -1,6 +1,6 @@
 import { type CSSProperties, useMemo, useState } from 'react';
 import { PositionManage, PositionPrice } from '../components/PositionDetail';
-import { Money, Sheet } from '../components/ui';
+import { Money, Pct, Sheet } from '../components/ui';
 import { bookingValue } from '../lib/bookings';
 import { type Position, sortBookings } from '../lib/calc';
 import { fmtEur, fmtPrice, fmtQty, isoToDe } from '../lib/num';
@@ -38,10 +38,15 @@ export function PositionScreen({ position: p, bookings, assets, onBack, onEditBo
           </>
         }
         value={open ? p.marketValue : result}
-        gain={p.unrealized}
-        gainPct={p.unrealizedPct}
-        total={p.totalReturn ?? result}
-        max={54}
+        left={{
+          label: 'Kursgewinn',
+          value: (
+            <>
+              <Money value={p.unrealized} signed /> <Pct value={p.unrealizedPct} />
+            </>
+          ),
+        }}
+        right={{ label: 'Gesamtergebnis', value: <Money value={p.totalReturn ?? result} signed /> }}
       />
 
       {p.missingBuys && (
@@ -72,7 +77,7 @@ export function PositionScreen({ position: p, bookings, assets, onBack, onEditBo
         </button>
       </div>
 
-      <ul className="m-kv">
+      <ul className="m-kv m-pane">
         {open && (
           <li>
             <span>Bestand</span>
@@ -112,7 +117,7 @@ export function PositionScreen({ position: p, bookings, assets, onBack, onEditBo
       {a.kind === 'krypto' && open && (
         <>
           <h2 className="m-h2">Verteilung und Haltefrist</h2>
-          <ul className="m-kv">
+          <ul className="m-kv m-pane">
             {Object.entries(p.perKonto).map(([k, q]) => (
               <li key={k}>
                 <span>{k}</span>
@@ -137,7 +142,7 @@ export function PositionScreen({ position: p, bookings, assets, onBack, onEditBo
       <h2 className="m-h2">
         Buchungen <span className="count">{list.length}</span>
       </h2>
-      <div className="m-rows">
+      <div className="m-rows m-pane">
         {(showAll ? list : list.slice(0, FIRST)).map((b) => (
           <button key={b.id} className="m-row" onClick={() => onEditBooking(b)}>
             <span className="grow">
@@ -194,7 +199,7 @@ function PriceScale({ p, unit }: { p: Position; unit: string }) {
   const x = (v: number) => 6 + ((v - lo) / span) * 88;
   const up = (p.price ?? own) >= own;
   return (
-    <section className="m-scale">
+    <section className="m-scale m-pane">
       {p.price != null && (
         <div className="m-track" aria-hidden="true">
           <i className={up ? 'fill up' : 'fill down'} style={{ left: `${x(Math.min(own, p.price))}%`, width: `${Math.abs(x(p.price) - x(own))}%` } as CSSProperties} />

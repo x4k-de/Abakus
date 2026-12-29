@@ -87,10 +87,17 @@ export function DepotScreen({ kind, summary: s, loaded, onOpen, onImport, onSett
         <HeroCard
           label={isCrypto ? 'Krypto-Bestand' : 'Depotwert'}
           value={s.marketValue}
-          gain={s.unrealized}
-          gainPct={s.costBasis ? s.unrealized / s.costBasis : undefined}
-          total={s.total}
+          left={{
+            label: 'Kursgewinn',
+            value: (
+              <>
+                <Money value={s.unrealized} signed /> <Pct value={s.costBasis ? s.unrealized / s.costBasis : undefined} />
+              </>
+            ),
+          }}
+          right={{ label: 'Gesamtergebnis', value: <Money value={s.total} signed /> }}
           onGlass={onResult}
+          glassLabel="Gesamtergebnis aufschlüsseln"
           action={
             <button className={`round-btn m-round${busy ? ' spin' : ''}`} onClick={() => refresh()} disabled={busy} aria-label="Kurse aktualisieren">
               <IconRefresh />
@@ -110,7 +117,7 @@ export function DepotScreen({ kind, summary: s, loaded, onOpen, onImport, onSett
         )}
 
         <Seg label="Angezeigter Wert" options={metrics} value={metric} onChange={setMetric} />
-        <div className="list-panel m-list">
+        <div className="m-list m-pane">
           {sorted.map((p) => (
             <PositionRow key={p.asset.id} p={p} metric={metric} onClick={() => onOpen(p.asset.id)} />
           ))}
@@ -126,7 +133,7 @@ export function DepotScreen({ kind, summary: s, loaded, onOpen, onImport, onSett
               </span>
             </button>
             {showClosed && (
-              <div className="list-panel m-list">
+              <div className="m-list m-pane">
                 {s.closed.map((p) => (
                   <button key={p.asset.id} className="pos-row" onClick={() => onOpen(p.asset.id)}>
                     <span className="pc-main">

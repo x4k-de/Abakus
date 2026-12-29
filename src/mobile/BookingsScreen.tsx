@@ -67,7 +67,7 @@ export function BookingsScreen({ data, onImport, onEdit }: { data: AppData; onIm
         {groups.map(([month, list]) => (
           <section key={month}>
             <h2 className="m-month">{monthLabel(month)}</h2>
-            <div className="m-rows">
+            <div className="m-rows m-pane">
               {list.map((b) => {
                 const a = b.assetId ? f.assetById.get(b.assetId) : undefined;
                 const value = bookingValue(b);

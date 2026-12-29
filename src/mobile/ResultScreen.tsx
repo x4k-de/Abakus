@@ -3,7 +3,7 @@ import { Empty, Money } from '../components/ui';
 import type { Summary, YearRow } from '../lib/calc';
 import { fmtEur } from '../lib/num';
 import type { AssetKind } from '../lib/types';
-import { BigMoney, Seg } from './parts';
+import { HeroCard, Seg } from './parts';
 
 type YearMetric = 'incomeNet' | 'invested' | 'fees';
 
@@ -37,11 +37,13 @@ export function ResultScreen({ kind, onKind, summary: s, loaded, feesInCost }: P
         {loaded && !has && <Empty title="Noch keine Auswertung">Sobald Buchungen da sind, steht hier dein Ergebnis.</Empty>}
         {has && (
           <>
-            <section className="m-result">
-              <h2>Gesamtergebnis</h2>
-              <BigMoney value={s.total} max={52} />
-            </section>
-            <ul className="m-kv m-sum">
+            <HeroCard
+              label="Gesamtergebnis"
+              value={s.total}
+              left={{ label: 'Einstand', value: <Money value={s.costBasis} /> }}
+              right={{ label: isCrypto ? 'Gebühren' : 'Gebühren netto', value: <Money value={s.fees - s.refund} /> }}
+            />
+            <ul className="m-kv m-pane">
               <li>
                 <span>Kursgewinn</span>
                 <Money value={s.unrealized} signed />
@@ -66,16 +68,6 @@ export function ResultScreen({ kind, onKind, summary: s, loaded, feesInCost }: P
                   <Money value={s.refund} signed />
                 </li>
               )}
-            </ul>
-            <ul className="m-kv">
-              <li>
-                <span>Einstand</span>
-                <Money value={s.costBasis} />
-              </li>
-              <li>
-                <span>{isCrypto ? 'Gebühren' : 'Gebühren netto'}</span>
-                <Money value={s.fees - s.refund} />
-              </li>
             </ul>
             {!isCrypto && s.years.length > 0 && <Years years={s.years} />}
           </>
@@ -114,7 +106,7 @@ function Years({ years }: { years: YearRow[] }) {
           </button>
         ))}
       </div>
-      <ul className="m-kv" aria-live="polite">
+      <ul className="m-kv m-pane" aria-live="polite">
         <li className="m-year">
           <span>{y.year}</span>
         </li>

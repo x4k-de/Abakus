@@ -70,62 +70,183 @@
   padding: 0 16px 0 12px;
 }
 
-/* Glas-Karte mit Betrag, der immer passt */
-.m-hero {
-  margin: 4px 0 28px;
-  padding: 16px 20px 0;
+/* Karte nach Martins Vorlage: oben matter Schiefer mit Höhenlinien, eine Leuchtnaht, die seitlich über die Karte
+   hinausstrahlt, darunter Milchglas mit heller Schnittkante. overflow bleibt offen, damit das Licht austreten kann. */
+.m-card {
+  position: relative;
+  margin: 6px 0 34px;
+  border-radius: 18px;
+  /* Licht auf dem Untergrund und Schatten der schwebenden Karte */
+  box-shadow: 0 26px 36px -14px rgba(0, 0, 0, 0.85), 0 40px 60px -24px rgba(127, 245, 189, 0.28);
 }
-.m-hero .hero-top {
+.m-matte {
+  position: relative;
+  padding: 10px 18px 20px;
+  border-radius: 18px 18px 0 0;
+  background: linear-gradient(200deg, #5f6269, #4a4d54 45%, #3b3d43);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 1px 0 0 rgba(255, 255, 255, 0.1), inset -1px 0 0 rgba(255, 255, 255, 0.1);
+}
+.m-matte .hero-top,
+.m-matte .m-big {
+  position: relative;
+}
+.m-matte .hero-top {
   min-height: 44px;
+}
+.m-matte .hero-label {
+  font-size: 14px;
+  color: rgba(240, 244, 247, 0.85);
+}
+.m-contours {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.13);
+  stroke-width: 1;
+  /* hinter dem Betrag ausblenden */
+  -webkit-mask-image: linear-gradient(90deg, transparent 12%, #000 75%);
+  mask-image: linear-gradient(90deg, transparent 12%, #000 75%);
+}
+.m-contours path {
+  vector-effect: non-scaling-stroke;
 }
 .m-round {
   width: 44px;
   height: 44px;
+  background: none;
+  box-shadow: none;
+  color: rgba(240, 244, 247, 0.85);
+  margin-right: -8px;
 }
-.m-big {
-  container-type: inline-size;
-  margin: 2px 0 22px;
+.m-seam {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  height: 2px;
+  margin-top: -1px;
+  background: #effff6;
+  box-shadow: 0 0 5px 1px var(--glow), 0 0 18px 3px rgba(127, 245, 189, 0.75), 0 0 44px 8px rgba(127, 245, 189, 0.35);
+  pointer-events: none;
 }
-.m-big > span {
-  display: block;
-  font: 700 min(var(--max), calc(100cqi / var(--em))) / 1.05 var(--font-display);
-  letter-spacing: -0.035em;
-  color: #f1fff6;
-  text-shadow: 0 0 28px rgba(127, 245, 189, 0.45), 0 2px 0 rgba(0, 0, 0, 0.35);
+/* Licht, das an beiden Enden der Naht austritt */
+.m-seam::before,
+.m-seam::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  width: 44px;
+  height: 64px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(170, 255, 214, 0.95), rgba(127, 245, 189, 0.4) 35%, transparent);
 }
-.m-big small {
-  font-size: 0.5em;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+.m-seam::before {
+  left: 0;
 }
-.m-hero .hero-glass {
-  width: calc(100% + 40px);
-  margin: 0 -20px;
-  padding: 16px 20px 18px;
+.m-seam::after {
+  left: 100%;
+}
+.m-glass {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 138px;
+  padding: 78px 18px 16px; /* oben Platz für die Perlen */
+  overflow: hidden;
   border: 0;
-  border-radius: 0 0 28px 28px;
+  border-radius: 0 0 18px 18px;
   text-align: left;
-  color: inherit;
+  color: #f4fff8;
+  background:
+    radial-gradient(110% 75% at 42% 0, rgba(214, 255, 233, 0.85), rgba(127, 245, 189, 0.5) 42%, transparent),
+    linear-gradient(180deg, rgba(127, 245, 189, 0.62), rgba(86, 158, 126, 0.55) 34%, rgba(88, 104, 100, 0.72) 72%, rgba(98, 108, 108, 0.75));
 }
-.m-hero .hero-v .pct {
-  margin-left: 0;
+/* Schnittkante des Glases: hell an den Seiten, am hellsten unten */
+.m-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 -1px 0 #f2fff8, inset 0 -4px 5px -2px rgba(225, 255, 239, 0.75), inset 1px 0 0 rgba(225, 255, 239, 0.7), inset -1px 0 0 rgba(225, 255, 239, 0.7);
 }
-.m-hero .hero-glass .right {
+.m-beads {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 190px;
+  transform: translateX(-50%);
+  fill: rgba(255, 255, 255, 0.17);
+}
+.m-glass > span {
+  position: relative;
+}
+.m-glass > span:last-child {
+  flex: none;
+}
+.m-glass .right {
   text-align: right;
 }
-.m-hero .hero-k,
-.m-hero .hero-v {
+.m-glass .hero-k,
+.m-glass .hero-v {
   display: block;
 }
-.m-hero .hero-k {
+.m-glass .hero-k {
   font-size: 13px;
+  color: rgba(244, 255, 248, 0.88);
 }
-.m-hero .hero-v {
+.m-glass .hero-v {
   font-size: 15px;
   white-space: normal; /* Prozentwert rutscht bei großen Beträgen in die zweite Zeile */
 }
-.m-hero .hero-glass > span:last-child {
-  flex: none;
+.m-glass .hero-v .pct {
+  display: inline-block;
+  margin-left: 0;
+  margin-right: 4px;
+}
+.m-glass .hero-v .num {
+  margin-right: 5px;
+}
+.m-glass .right .num {
+  margin-right: 0;
+}
+.m-glass .num,
+.m-glass .pct {
+  color: #f4fff8;
+  text-shadow: 0 1px 3px rgba(0, 30, 18, 0.55);
+}
+
+/* Betrag, der immer in die Karte passt; ruhiger Schnitt ohne Leuchten */
+.m-big {
+  container-type: inline-size;
+}
+.m-big > span {
+  display: block;
+  font: 500 min(var(--max), calc(100cqi / var(--em))) / 1.1 var(--font-display);
+  letter-spacing: -0.025em;
+  color: #f7faf9;
+}
+.m-big small {
+  font-size: 0.66em;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: rgba(247, 250, 249, 0.8);
+}
+
+/* Kachel: dasselbe Milchglas ohne Naht, mit heller Schnittkante unten */
+.m-pane,
+.m-screen .card:not(.flat) {
+  position: relative;
+  border-radius: 18px;
+  background: linear-gradient(200deg, #3d4046, #2d2f34 55%, #292b30);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 1px 0 0 rgba(255, 255, 255, 0.09), inset -1px 0 0 rgba(255, 255, 255, 0.09),
+    inset 0 -1px 0 rgba(226, 244, 235, 0.5), inset 0 -5px 6px -4px rgba(226, 244, 235, 0.28), 0 18px 26px -12px rgba(0, 0, 0, 0.75);
 }
 .m-app .status-line {
   font-size: 13px;
@@ -144,7 +265,9 @@
 }
 
 /* Positionen */
+/* Zeilen gehen bis an den Rand der Kachel */
 .m-list {
+  padding: 2px 0;
   margin-bottom: 16px;
 }
 .m-list .pos-row {
@@ -183,7 +306,7 @@
   font-size: 15px;
 }
 
-/* Werte und Buchungen: ohne eigene Karte, nur Haarlinien */
+/* Werte und Buchungen */
 .m-h2 {
   display: flex;
   align-items: center;
@@ -199,7 +322,11 @@
 .m-kv {
   list-style: none;
   margin: 0 0 16px;
-  padding: 0;
+}
+.m-kv,
+.m-rows,
+.m-scale {
+  padding: 2px 16px;
 }
 .m-kv li {
   display: flex;
@@ -275,7 +402,7 @@
 .m-track {
   position: relative;
   height: 8px;
-  margin: 18px 0 22px;
+  margin: 22px 0 18px;
   border-radius: 99px;
   background: rgba(8, 9, 10, 0.8);
   box-shadow: var(--inset);
@@ -304,7 +431,7 @@
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
-  outline: 2px solid var(--bg);
+  outline: 2px solid #33363b;
 }
 .m-scale .avg {
   background: var(--bg);
@@ -363,21 +490,6 @@
 }
 
 /* Auswertung */
-.m-result {
-  margin: 20px 0 12px;
-}
-.m-result h2 {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--text-2);
-}
-.m-result .m-big {
-  margin-bottom: 0;
-}
-.m-sum {
-  margin-bottom: 20px;
-}
 .m-bars {
   display: flex;
   gap: 2px;
@@ -510,13 +622,12 @@
 
 /* Ladezustand */
 .m-skel {
-  border-radius: 20px;
+  border-radius: 18px;
   background: var(--panel);
 }
 .m-skel-hero {
-  height: 226px;
-  margin: 4px 0 28px;
-  border-radius: 28px;
+  height: 254px;
+  margin: 6px 0 34px;
 }
 .m-skel-row {
   height: 60px;

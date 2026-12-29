@@ -32,8 +32,11 @@ Zurück: Zurück-Knopf, Wischen und Browser-Verlauf tun dasselbe.
 ## Regeln
 
 - Ein Blickfang je Seite: Depotwert (Depot), Kursleiste (Position), Gesamtergebnis (Auswertung).
-- 3D-Karten nur für Glas-Karte und Positionsliste. Werte und Buchungen stehen auf Haarlinien.
-- Der Depotwert passt sich Stellenzahl und Kartenbreite an (`BigMoney`), Cent-Beträge sind kleiner.
+- **Glas-Karte nach Martins Vorlage** (Feedback 29.12.2026): oben matter Schiefer mit Höhenlinien, eine Leuchtnaht, deren
+  Licht seitlich über die Karte austritt, darunter Milchglas mit matten Formen und heller Schnittkante. Radius 18.
+  Genau eine Leuchtnaht je Seite.
+- **Kacheln** (`.m-pane`) für Listen und Werte: dasselbe Material ohne Naht, helle Schnittkante unten.
+- Der Hauptbetrag ist groß, aber ruhig: mittlerer Schnitt, kein Leuchten (Feedback 29.12.2026). Er passt sich Stellenzahl und Kartenbreite an (`BigMoney`), Cent-Beträge sind kleiner und leichter.
 - Grün und Rot nur für Gewinn und Verlust. Käufe sind neutral, denn ein Sparplan ist kein Verlust.
 - Seitenrand 16, Berührungsflächen ab 44 px, Tab-Leiste fest am Rand, Safe Areas über `env()`.
 - Bewegung: Seite schiebt sich ein, Druckrückmeldung. Bei „Bewegung reduzieren“ entfällt sie.
